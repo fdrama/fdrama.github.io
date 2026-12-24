@@ -6,7 +6,7 @@
   <link href="https://fdrama.github.io/atom.xml" rel="self"/>
   
   <link href="https://fdrama.github.io/"/>
-  <updated>2026-12-24T15:45:34.178Z</updated>
+  <updated>2026-12-24T16:28:22.532Z</updated>
   <id>https://fdrama.github.io/</id>
   
   <author>
@@ -18,10 +18,10 @@
   
   <entry>
     <title>计算机中的二进制-文字</title>
-    <link href="https://fdrama.github.io/2026/12/24/binary4/"/>
-    <id>https://fdrama.github.io/2026/12/24/binary4/</id>
+    <link href="https://fdrama.github.io/2026/12/24/binary-text/"/>
+    <id>https://fdrama.github.io/2026/12/24/binary-text/</id>
     <published>2026-12-24T02:30:00.000Z</published>
-    <updated>2026-12-24T15:45:34.178Z</updated>
+    <updated>2026-12-24T16:28:22.532Z</updated>
     
     
       
@@ -43,10 +43,10 @@
   
   <entry>
     <title>计算机中的二进制-负数</title>
-    <link href="https://fdrama.github.io/2026/12/24/binary3/"/>
-    <id>https://fdrama.github.io/2026/12/24/binary3/</id>
+    <link href="https://fdrama.github.io/2026/12/24/binary-negative/"/>
+    <id>https://fdrama.github.io/2026/12/24/binary-negative/</id>
     <published>2026-12-24T02:00:00.000Z</published>
-    <updated>2026-12-24T15:45:28.689Z</updated>
+    <updated>2026-12-24T16:28:21.506Z</updated>
     
     
       
@@ -95,10 +95,10 @@
   
   <entry>
     <title>计算机中的二进制-浮点数</title>
-    <link href="https://fdrama.github.io/2022/08/11/binary2/"/>
-    <id>https://fdrama.github.io/2022/08/11/binary2/</id>
+    <link href="https://fdrama.github.io/2022/08/11/binary-float/"/>
+    <id>https://fdrama.github.io/2022/08/11/binary-float/</id>
     <published>2022-08-11T09:52:20.000Z</published>
-    <updated>2026-12-24T15:45:17.109Z</updated>
+    <updated>2026-12-24T16:28:20.679Z</updated>
     
     
       
@@ -122,10 +122,10 @@
   
   <entry>
     <title>计算机中的二进制-整数</title>
-    <link href="https://fdrama.github.io/2022/08/05/binary/"/>
-    <id>https://fdrama.github.io/2022/08/05/binary/</id>
+    <link href="https://fdrama.github.io/2022/08/05/binary-integer/"/>
+    <id>https://fdrama.github.io/2022/08/05/binary-integer/</id>
     <published>2022-08-05T09:35:12.000Z</published>
-    <updated>2026-12-24T15:30:01.169Z</updated>
+    <updated>2026-12-24T16:28:19.586Z</updated>
     
     
       
