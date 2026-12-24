@@ -107,6 +107,12 @@ deploy:
     branch: main #[branch]
     message: update Hexo Static Content #commit message
 
+mathjax:
+  tags: ams
+  single_dollars: true
+  append_css: true
+  every_page: false
+
 search:
   path: search.xml
   field: post
