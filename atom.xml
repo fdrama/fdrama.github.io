@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>随园</title>
+  <icon>https://fdrama.github.io/icon.png</icon>
+  
+  <link href="https://fdrama.github.io/atom.xml" rel="self"/>
+  
+  <link href="https://fdrama.github.io/"/>
+  <updated>2026-12-24T14:09:06.432Z</updated>
+  <id>https://fdrama.github.io/</id>
+  
+  <author>
+    <name>穷野</name>
+    
+  </author>
+  
+  <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>租房用品清单</title>
+    <link href="https://fdrama.github.io/2023/05/17/life-guide/"/>
+    <id>https://fdrama.github.io/2023/05/17/life-guide/</id>
+    <published>2023-05-17T00:00:00.000Z</published>
+    <updated>2026-12-24T14:09:06.432Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot;</summary>
+        
+      
+    
+    
+    
+    <category term="生活" scheme="https://fdrama.github.io/categories/%E7%94%9F%E6%B4%BB/"/>
+    
+    
+    <category term="life" scheme="https://fdrama.github.io/tags/life/"/>
+    
+  </entry>
+  
+  <entry>
+    <title>计算机中的二进制-浮点数</title>
+    <link href="https://fdrama.github.io/2022/08/11/binary2/"/>
+    <id>https://fdrama.github.io/2022/08/11/binary2/</id>
+    <published>2022-08-11T09:52:20.000Z</published>
+    <updated>2026-12-24T15:32:20.799Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot;</summary>
+        
+      
+    
+    
+    
+    <category term="计算机原理" scheme="https://fdrama.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%8E%9F%E7%90%86/"/>
+    
+    
+    <category term="binary" scheme="https://fdrama.github.io/tags/binary/"/>
+    
+    <category term="math" scheme="https://fdrama.github.io/tags/math/"/>
+    
+  </entry>
+  
+  <entry>
+    <title>计算机中的二进制-整数</title>
+    <link href="https://fdrama.github.io/2022/08/05/binary/"/>
+    <id>https://fdrama.github.io/2022/08/05/binary/</id>
+    <published>2022-08-05T09:35:12.000Z</published>
+    <updated>2026-12-24T15:30:01.169Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot;</summary>
+        
+      
+    
+    
+    
+    <category term="计算机原理" scheme="https://fdrama.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%8E%9F%E7%90%86/"/>
+    
+    
+    <category term="binary" scheme="https://fdrama.github.io/tags/binary/"/>
+    
+  </entry>
+  
+  <entry>
+    <title>博客指南</title>
+    <link href="https://fdrama.github.io/2022/07/11/hexo-guide/"/>
+    <id>https://fdrama.github.io/2022/07/11/hexo-guide/</id>
+    <published>2022-07-11T09:33:53.000Z</published>
+    <updated>2026-12-24T14:09:06.432Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;link rel=&quot;stylesheet&quot; type=&quot;text/css&quot; href=&quot;https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css&quot;&gt;&lt;p&gt;欢迎来到我的博客!&lt;/p&gt;
+&lt;p&gt;感谢 &lt;a</summary>
+        
+      
+    
+    
+    
+    <category term="博客指南" scheme="https://fdrama.github.io/categories/%E5%8D%9A%E5%AE%A2%E6%8C%87%E5%8D%97/"/>
+    
+    
+    <category term="hexo" scheme="https://fdrama.github.io/tags/hexo/"/>
+    
+    <category term="next" scheme="https://fdrama.github.io/tags/next/"/>
+    
+  </entry>
+  
+</feed>
