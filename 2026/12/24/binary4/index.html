@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 6.2.0">
+
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/board.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/logo.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.png">
+  <link rel="mask-icon" href="/images/logo.png" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" integrity="sha256-DfWjNxDkM94fVBWx1H5BMMp0Zq7luBlV8QRcSES7s+0=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"fdrama.github.io","root":"/","images":"/images","scheme":"Pisces","darkmode":true,"version":"8.12.2","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12},"copycode":{"enable":true,"style":"default"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="这是「计算机中的二进制」系列的最后一篇。前三篇分别聊了整数与进制、浮点数和负数（补码）。这一篇我们把目光从「数」转向「字」：计算机里明明只有 0 和 1，文字、表情符号又是怎么被存进去、再原样显示出来的？  本篇文章试图解答以下问题：  为什么 &quot;😀&quot;.length 在 Java 里是 2，在 Python 里却是 1？ 为什么文件编码不匹配时会出现「浣犲ソ」「锟斤拷」「烫">
+<meta property="og:type" content="article">
+<meta property="og:title" content="计算机中的二进制-文字">
+<meta property="og:url" content="https://fdrama.github.io/2026/12/24/binary4/index.html">
+<meta property="og:site_name" content="随园">
+<meta property="og:description" content="这是「计算机中的二进制」系列的最后一篇。前三篇分别聊了整数与进制、浮点数和负数（补码）。这一篇我们把目光从「数」转向「字」：计算机里明明只有 0 和 1，文字、表情符号又是怎么被存进去、再原样显示出来的？  本篇文章试图解答以下问题：  为什么 &quot;😀&quot;.length 在 Java 里是 2，在 Python 里却是 1？ 为什么文件编码不匹配时会出现「浣犲ソ」「锟斤拷」「烫">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-24T02:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-24T15:45:34.178Z">
+<meta property="article:author" content="穷野">
+<meta property="article:tag" content="binary">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://fdrama.github.io/2026/12/24/binary4/">
+
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://fdrama.github.io/2026/12/24/binary4/","path":"2026/12/24/binary4/","title":"计算机中的二进制-文字"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>计算机中的二进制-文字 | 随园</title>
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style><link rel="alternate" href="/atom.xml" title="随园" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">随园</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup"><div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off" maxlength="80"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close" role="button">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div class="search-result-container no-result">
+  <div class="search-result-icon">
+    <i class="fa fa-spinner fa-pulse fa-5x"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+        
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BB%8E%E5%AD%97%E7%AC%A6%E5%88%B0%E5%AD%97%E8%8A%82%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E7%BC%96%E7%A0%81"><span class="nav-number">1.</span> <span class="nav-text">从字符到字节：为什么需要编码</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ASCII%EF%BC%9A%E4%B8%80%E5%88%87%E7%9A%84%E5%BC%80%E7%AB%AF"><span class="nav-number">2.</span> <span class="nav-text">ASCII：一切的开端</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#128-%E4%B8%AA%E7%A0%81%E4%BD%8D%E7%9A%84%E5%88%86%E5%B7%A5"><span class="nav-number">2.1.</span> <span class="nav-text">128 个码位的分工</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#ASCII-%E7%9A%84%E5%A4%A9%E8%8A%B1%E6%9D%BF%E4%B8%8E%E7%BC%96%E7%A0%81%E6%88%98%E5%9B%BD%E6%97%B6%E4%BB%A3"><span class="nav-number">2.2.</span> <span class="nav-text">ASCII 的天花板与编码战国时代</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Unicode%EF%BC%9A%E7%BB%99%E5%85%A8%E4%B8%96%E7%95%8C%E6%AF%8F%E4%B8%AA%E5%AD%97%E7%AC%A6%E4%B8%80%E4%B8%AA%E7%BC%96%E5%8F%B7"><span class="nav-number">3.</span> <span class="nav-text">Unicode：给全世界每个字符一个编号</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%A0%81%E7%82%B9%EF%BC%88Code-Point%EF%BC%89%EF%BC%9A%E7%BC%96%E5%8F%B7%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%AD%97%E8%8A%82"><span class="nav-number">3.1.</span> <span class="nav-text">码点（Code Point）：编号不等于字节</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#UTF-16-%E4%B8%8E%E4%BB%A3%E7%90%86%E5%AF%B9%EF%BC%88Surrogate-Pair%EF%BC%89%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88-Java-%E9%87%8C-%F0%9F%98%80-length-%E6%98%AF-2"><span class="nav-number">3.2.</span> <span class="nav-text">UTF-16 与代理对（Surrogate Pair）：为什么 Java 里 &quot;😀&quot;.length 是 2</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#UTF-8%EF%BC%9A%E5%85%BC%E5%AE%B9-ASCII-%E7%9A%84%E5%8F%98%E9%95%BF%E7%BC%96%E7%A0%81%E4%B9%8B%E7%8E%8B"><span class="nav-number">3.3.</span> <span class="nav-text">UTF-8：兼容 ASCII 的变长编码之王</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%89%8B%E7%AE%97%E7%A4%BA%E4%BE%8B-1%EF%BC%9A%E6%B1%89%E5%AD%97-%E4%B8%AD-%EF%BC%88U-4E2D%EF%BC%89%E8%BD%AC-UTF-8"><span class="nav-number">3.3.1.</span> <span class="nav-text">手算示例 1：汉字 &#39;中&#39;（U+4E2D）转 UTF-8</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%89%8B%E7%AE%97%E7%A4%BA%E4%BE%8B-2%EF%BC%9Aemoji-%F0%9F%98%80-%EF%BC%88U-1F600%EF%BC%89%E8%BD%AC-UTF-8"><span class="nav-number">3.3.2.</span> <span class="nav-text">手算示例 2：emoji &#39;😀&#39;（U+1F600）转 UTF-8</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#UTF-8-%E7%9A%84%E5%AD%97%E8%8A%82%E5%BA%8F%E4%B8%8E-BOM"><span class="nav-number">3.3.3.</span> <span class="nav-text">UTF-8 的字节序与 BOM</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%B1%E7%A0%81%EF%BC%9A%E5%AD%97%E8%8A%82%E4%B8%8E%E8%A7%A3%E7%A0%81%E5%99%A8%E4%B9%8B%E9%97%B4%E7%9A%84%E8%AF%AF%E4%BC%9A"><span class="nav-number">4.</span> <span class="nav-text">乱码：字节与解码器之间的误会</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A2%97-1%EF%BC%9A-%E4%BD%A0%E5%A5%BD-%E5%8F%98%E6%88%90-%E6%B5%A3%E7%8A%B2%E3%82%BD"><span class="nav-number">4.1.</span> <span class="nav-text">梗 1：&quot;你好&quot; 变成 浣犲ソ</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A2%97-2%EF%BC%9A%E6%9B%BF%E6%8D%A2%E5%AD%97%E7%AC%A6-U-FFFD-%E4%B8%8E-%E9%94%9F%E6%96%A4%E6%8B%B7"><span class="nav-number">4.2.</span> <span class="nav-text">梗 2：替换字符 U+FFFD 与 锟斤拷</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A2%97-3%EF%BC%9A%E7%83%AB%E7%83%AB%E7%83%AB-%E5%92%8C-%E5%B1%AF%E5%B1%AF%E5%B1%AF%EF%BC%88%E4%B8%8D%E6%98%AF%E4%B9%B1%E7%A0%81%EF%BC%8C%E6%98%AF%E6%B2%A1%E5%88%9D%E5%A7%8B%E5%8C%96%E5%86%85%E5%AD%98%EF%BC%89"><span class="nav-number">4.3.</span> <span class="nav-text">梗 3：烫烫烫 和 屯屯屯（不是乱码，是没初始化内存）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B7%A5%E7%A8%8B%E4%B8%8A%E5%A6%82%E4%BD%95%E9%98%B2%E4%B9%B1%E7%A0%81"><span class="nav-number">4.4.</span> <span class="nav-text">工程上如何防乱码</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AD%97%E4%BD%93%E4%B8%8E%E5%AD%97%E5%BD%A2%EF%BC%9A%E7%A0%81%E7%82%B9%E6%9C%89%E4%BA%86%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E6%98%BE%E7%A4%BA%E4%B8%8D%E5%87%BA%E6%9D%A5%EF%BC%9F"><span class="nav-number">5.</span> <span class="nav-text">字体与字形：码点有了，为什么还显示不出来？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BB%8E%E7%A0%81%E7%82%B9%E5%88%B0%E5%83%8F%E7%B4%A0%EF%BC%9A%E5%AD%97%E4%BD%93%E9%87%8C%E7%9A%84-cmap-%E6%98%A0%E5%B0%84%E8%A1%A8"><span class="nav-number">5.1.</span> <span class="nav-text">从码点到像素：字体里的 cmap 映射表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E4%B8%AA%E3%80%8C%E5%AD%97%E7%AC%A6%E3%80%8D%E5%88%B0%E5%BA%95%E6%80%8E%E4%B9%88%E6%95%B0%EF%BC%9F%E7%A0%81%E7%82%B9%E6%95%B0%E3%80%81UTF-16-%E9%95%BF%E5%BA%A6%E4%B8%8E-UTF-8-%E5%AD%97%E8%8A%82%E6%95%B0"><span class="nav-number">5.2.</span> <span class="nav-text">一个「字符」到底怎么数？码点数、UTF-16 长度与 UTF-8 字节数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8D%E8%A6%81%E6%8C%89%E5%AD%97%E8%8A%82%E7%A1%AC%E5%88%87%E5%AD%97%E7%AC%A6%E4%B8%B2"><span class="nav-number">5.3.</span> <span class="nav-text">不要按字节硬切字符串</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-3"><span class="nav-number">6.</span> <span class="nav-text">小结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99-2"><span class="nav-number">7.</span> <span class="nav-text">参考资料</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author site-overview-item animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="穷野"
+      src="/images/avatar.png">
+  <p class="site-author-name" itemprop="name">穷野</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap site-overview-item animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">3</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-dimmer"></div>
+
+
+    </header>
+
+    
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/fdrama" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://fdrama.github.io/2026/12/24/binary4/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.png">
+      <meta itemprop="name" content="穷野">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="随园">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="计算机中的二进制-文字 | 随园">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          计算机中的二进制-文字
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-24 10:30:00" itemprop="dateCreated datePublished" datetime="2026-12-24T10:30:00+08:00">2026-12-24</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%8E%9F%E7%90%86/" itemprop="url" rel="index"><span itemprop="name">计算机原理</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>10k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>10 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+        <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/hint.css/2.4.1/hint.min.css"><blockquote>
+<p>这是「计算机中的二进制」系列的最后一篇。前三篇分别聊了<a href="/2022/08/05/binary/">整数与进制</a>、<a href="/2022/08/11/binary2/">浮点数</a>和<a href="/2026/12/24/binary3/">负数（补码）</a>。这一篇我们把目光从「数」转向「字」：计算机里明明只有 <code>0</code> 和 <code>1</code>，文字、表情符号又是怎么被存进去、再原样显示出来的？</p>
+</blockquote>
+<p><em><strong>本篇文章试图解答以下问题</strong></em>：</p>
+<ol>
+<li><strong>为什么 <code>&quot;😀&quot;.length</code> 在 Java 里是 2，在 Python 里却是 1？</strong></li>
+<li><strong>为什么文件编码不匹配时会出现「浣犲ソ」「锟斤拷」「烫烫烫」这些经典乱码？</strong></li>
+<li><strong>Unicode 码点和 UTF-8、UTF-16 到底是什么关系？它们是一回事吗？</strong></li>
+<li><strong>为什么明明字体支持某个汉字，有时候还是会显示成方框 <code>□</code>？</strong></li>
+</ol>
+<h2 id="从字符到字节：为什么需要编码">从字符到字节：为什么需要编码</h2>
+<p>前几篇解决的都是「数字怎么变成二进制」：无符号整数直接按位权展开，负数用补码，小数用 IEEE 754。但字符并不是数值——<code>A</code> 是 <code>65</code> 还是别的数字，纯粹是<strong>人为约定</strong>的结果。</p>
+<p>计算机内部只能处理和存储二进制位。要让计算机处理文字，就需要一套公开规则：</p>
+<ul>
+<li><strong>字符集（Charset）</strong>：规定「有哪些字符」，以及「每个字符对应哪个编号」。</li>
+<li><strong>编码方式（Encoding）</strong>：规定「这个编号在内存和文件里具体占几个字节、字节怎么排列」。</li>
+</ul>
+<p>早期的设计者把这两件事合在了一起，后来的 Unicode 则把它们明确拆开了。理解「编号」和「字节序列」不是同一件事，是理解文字编码最关键的一步。</p>
+<h2 id="ASCII：一切的开端">ASCII：一切的开端</h2>
+<p><strong>ASCII</strong>（American Standard Code for Information Interchange，美国信息交换标准代码）于 <strong>1963 年首次发布</strong>，1967 年修订后基本定型。在那个计算机语言各自为政的年代，ASCII 第一次给出了一套被广泛接受的通用字符编号方案，影响一直延续到今天。</p>
+<p>ASCII 使用 <strong>7 位二进制数</strong>，共能表示 <code>2^7 = 128</code> 个字符（编号 <code>0 ~ 127</code>）。而现代计算机的基本存储单位是 <strong>8 位字节（Byte）</strong>，所以存储一个 ASCII 字符时，占用 <strong>1 个字节</strong>，<strong>最高位固定补 <code>0</code></strong>。</p>
+<p>例如字符 <code>A</code> 的 ASCII 码是十进制 <code>65</code>，在 8 位字节里存为 <code>0100 0001</code>（十六进制 <code>0x41</code>）。</p>
+<h3 id="128-个码位的分工">128 个码位的分工</h3>
+<p>128 个码位可以清晰地分成两类：</p>
+<ul>
+<li><strong><code>0 ~ 31</code> 和 <code>127</code>（共 33 个）：控制字符</strong>。它们不对应具体的可见图形，而是用来控制设备或排版文本，比如换行、退格、响铃。</li>
+<li><strong><code>32 ~ 126</code>（共 95 个）：可打印字符</strong>。其中 <code>32</code> 是空格，<code>33 ~ 126</code> 是数字、英文字母和各种标点符号。</li>
+</ul>
+<p><strong>常见控制字符</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">十进制</th>
+<th style="text-align:center">十六进制</th>
+<th style="text-align:center">缩写</th>
+<th style="text-align:center">转义写法</th>
+<th style="text-align:left">名称与用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">0</td>
+<td style="text-align:center">0x00</td>
+<td style="text-align:center">NUL</td>
+<td style="text-align:center"><code>\0</code></td>
+<td style="text-align:left">空字符（C 语言字符串的结束标记）</td>
+</tr>
+<tr>
+<td style="text-align:center">7</td>
+<td style="text-align:center">0x07</td>
+<td style="text-align:center">BEL</td>
+<td style="text-align:center"><code>\a</code></td>
+<td style="text-align:left">响铃（早期电传打字机鸣铃提醒操作员）</td>
+</tr>
+<tr>
+<td style="text-align:center">8</td>
+<td style="text-align:center">0x08</td>
+<td style="text-align:center">BS</td>
+<td style="text-align:center"><code>\b</code></td>
+<td style="text-align:left">退格（Backspace）</td>
+</tr>
+<tr>
+<td style="text-align:center">9</td>
+<td style="text-align:center">0x09</td>
+<td style="text-align:center">HT</td>
+<td style="text-align:center"><code>\t</code></td>
+<td style="text-align:left">水平制表符（Tab）</td>
+</tr>
+<tr>
+<td style="text-align:center">10</td>
+<td style="text-align:center">0x0A</td>
+<td style="text-align:center">LF</td>
+<td style="text-align:center"><code>\n</code></td>
+<td style="text-align:left">换行（Line Feed）</td>
+</tr>
+<tr>
+<td style="text-align:center">12</td>
+<td style="text-align:center">0x0C</td>
+<td style="text-align:center">FF</td>
+<td style="text-align:center"><code>\f</code></td>
+<td style="text-align:left">换页（Form Feed）</td>
+</tr>
+<tr>
+<td style="text-align:center">13</td>
+<td style="text-align:center">0x0D</td>
+<td style="text-align:center">CR</td>
+<td style="text-align:center"><code>\r</code></td>
+<td style="text-align:left">回车（Carriage Return）</td>
+</tr>
+<tr>
+<td style="text-align:center">27</td>
+<td style="text-align:center">0x1B</td>
+<td style="text-align:center">ESC</td>
+<td style="text-align:center">—</td>
+<td style="text-align:left">退出（Esc 键）</td>
+</tr>
+<tr>
+<td style="text-align:center">127</td>
+<td style="text-align:center">0x7F</td>
+<td style="text-align:center">DEL</td>
+<td style="text-align:center">—</td>
+<td style="text-align:left">删除（Delete）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>CR 与 LF 的百年恩怨</strong></p>
+<p>计算机早期使用电传打字机（Teletype）：打印完一行后，先让打印头退回行首（<strong>CR，回车</strong>，编号 13），再让纸向前滚动一行（<strong>LF，换行</strong>，编号 10）。</p>
+<p>到了操作系统时代，各家对「文件里换一行该写哪个」产生了分歧，并延续至今：</p>
+<ul>
+<li><strong>Windows</strong>：沿用电传打字机传统，换行写两个字符 <strong>CR + LF</strong>（<code>\r\n</code>，十六进制 <code>0D 0A</code>）。</li>
+<li><strong>Linux / macOS（及现代 Unix 系统）</strong>：只用 <strong>LF</strong>（<code>\n</code>，十六进制 <code>0A</code>）。</li>
+<li><strong>经典 Mac OS（macOS 之前）</strong>：只用 <strong>CR</strong>（<code>\r</code>）。</li>
+</ul>
+<p>如果你在 Git 里见过 <code>warning: LF will be replaced by CRLF</code>，根源就在这里。用错误的换行符打开文件，可能出现「所有文字挤在一行」或「行与行之间多一个空行」的现象。</p>
+<p><strong>95 个可打印字符完整速查表</strong></p>
+<p>记住下面几个区间规律，比背整张表更实用：</p>
+<ul>
+<li><code>32</code>：空格（Space）。</li>
+<li><code>48 ~ 57</code>：数字 <code>'0' ~ '9'</code>。所以字符 <code>'0'</code> 的码值是 <code>48</code> 而不是 <code>0</code>， <code>'7' - '0' = 55 - 48 = 7</code>，这就是编程题里把字符转数字的原理。</li>
+<li><code>65 ~ 90</code>：大写字母 <code>'A' ~ 'Z'</code>，<code>65</code> 是 <code>A</code>。</li>
+<li><code>97 ~ 122</code>：小写字母 <code>'a' ~ 'z'</code>，<code>97</code> 是 <code>a</code>。</li>
+<li><strong>大小写字母相差恰好 32</strong>（<code>a - A = 32</code>，二进制上只差第 5 位：<code>0100 0001</code> 与 <code>0110 0001</code>），所以早期可以用简单的位运算切换大小写。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">十进制</th>
+<th style="text-align:center">字符</th>
+<th style="text-align:center">十进制</th>
+<th style="text-align:center">字符</th>
+<th style="text-align:center">十进制</th>
+<th style="text-align:center">字符</th>
+<th style="text-align:center">十进制</th>
+<th style="text-align:center">字符</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">32</td>
+<td style="text-align:center">空格（space）</td>
+<td style="text-align:center">56</td>
+<td style="text-align:center"><code>8</code></td>
+<td style="text-align:center">80</td>
+<td style="text-align:center"><code>P</code></td>
+<td style="text-align:center">104</td>
+<td style="text-align:center"><code>h</code></td>
+</tr>
+<tr>
+<td style="text-align:center">33</td>
+<td style="text-align:center"><code>!</code></td>
+<td style="text-align:center">57</td>
+<td style="text-align:center"><code>9</code></td>
+<td style="text-align:center">81</td>
+<td style="text-align:center"><code>Q</code></td>
+<td style="text-align:center">105</td>
+<td style="text-align:center"><code>i</code></td>
+</tr>
+<tr>
+<td style="text-align:center">34</td>
+<td style="text-align:center"><code>&quot;</code></td>
+<td style="text-align:center">58</td>
+<td style="text-align:center"><code>:</code></td>
+<td style="text-align:center">82</td>
+<td style="text-align:center"><code>R</code></td>
+<td style="text-align:center">106</td>
+<td style="text-align:center"><code>j</code></td>
+</tr>
+<tr>
+<td style="text-align:center">35</td>
+<td style="text-align:center"><code>#</code></td>
+<td style="text-align:center">59</td>
+<td style="text-align:center"><code>;</code></td>
+<td style="text-align:center">83</td>
+<td style="text-align:center"><code>S</code></td>
+<td style="text-align:center">107</td>
+<td style="text-align:center"><code>k</code></td>
+</tr>
+<tr>
+<td style="text-align:center">36</td>
+<td style="text-align:center"><code>$</code></td>
+<td style="text-align:center">60</td>
+<td style="text-align:center"><code>&lt;</code></td>
+<td style="text-align:center">84</td>
+<td style="text-align:center"><code>T</code></td>
+<td style="text-align:center">108</td>
+<td style="text-align:center"><code>l</code></td>
+</tr>
+<tr>
+<td style="text-align:center">37</td>
+<td style="text-align:center"><code>%</code></td>
+<td style="text-align:center">61</td>
+<td style="text-align:center"><code>=</code></td>
+<td style="text-align:center">85</td>
+<td style="text-align:center"><code>U</code></td>
+<td style="text-align:center">109</td>
+<td style="text-align:center"><code>m</code></td>
+</tr>
+<tr>
+<td style="text-align:center">38</td>
+<td style="text-align:center"><code>&amp;</code></td>
+<td style="text-align:center">62</td>
+<td style="text-align:center"><code>&gt;</code></td>
+<td style="text-align:center">86</td>
+<td style="text-align:center"><code>V</code></td>
+<td style="text-align:center">110</td>
+<td style="text-align:center"><code>n</code></td>
+</tr>
+<tr>
+<td style="text-align:center">39</td>
+<td style="text-align:center"><code>'</code></td>
+<td style="text-align:center">63</td>
+<td style="text-align:center"><code>?</code></td>
+<td style="text-align:center">87</td>
+<td style="text-align:center"><code>W</code></td>
+<td style="text-align:center">111</td>
+<td style="text-align:center"><code>o</code></td>
+</tr>
+<tr>
+<td style="text-align:center">40</td>
+<td style="text-align:center"><code>(</code></td>
+<td style="text-align:center">64</td>
+<td style="text-align:center"><code>@</code></td>
+<td style="text-align:center">88</td>
+<td style="text-align:center"><code>X</code></td>
+<td style="text-align:center">112</td>
+<td style="text-align:center"><code>p</code></td>
+</tr>
+<tr>
+<td style="text-align:center">41</td>
+<td style="text-align:center"><code>)</code></td>
+<td style="text-align:center">65</td>
+<td style="text-align:center"><code>A</code></td>
+<td style="text-align:center">89</td>
+<td style="text-align:center"><code>Y</code></td>
+<td style="text-align:center">113</td>
+<td style="text-align:center"><code>q</code></td>
+</tr>
+<tr>
+<td style="text-align:center">42</td>
+<td style="text-align:center"><code>*</code></td>
+<td style="text-align:center">66</td>
+<td style="text-align:center"><code>B</code></td>
+<td style="text-align:center">90</td>
+<td style="text-align:center"><code>Z</code></td>
+<td style="text-align:center">114</td>
+<td style="text-align:center"><code>r</code></td>
+</tr>
+<tr>
+<td style="text-align:center">43</td>
+<td style="text-align:center"><code>+</code></td>
+<td style="text-align:center">67</td>
+<td style="text-align:center"><code>C</code></td>
+<td style="text-align:center">91</td>
+<td style="text-align:center"><code>[</code></td>
+<td style="text-align:center">115</td>
+<td style="text-align:center"><code>s</code></td>
+</tr>
+<tr>
+<td style="text-align:center">44</td>
+<td style="text-align:center"><code>,</code></td>
+<td style="text-align:center">68</td>
+<td style="text-align:center"><code>D</code></td>
+<td style="text-align:center">92</td>
+<td style="text-align:center"><code>\</code></td>
+<td style="text-align:center">116</td>
+<td style="text-align:center"><code>t</code></td>
+</tr>
+<tr>
+<td style="text-align:center">45</td>
+<td style="text-align:center"><code>-</code></td>
+<td style="text-align:center">69</td>
+<td style="text-align:center"><code>E</code></td>
+<td style="text-align:center">93</td>
+<td style="text-align:center"><code>]</code></td>
+<td style="text-align:center">117</td>
+<td style="text-align:center"><code>u</code></td>
+</tr>
+<tr>
+<td style="text-align:center">46</td>
+<td style="text-align:center"><code>.</code></td>
+<td style="text-align:center">70</td>
+<td style="text-align:center"><code>F</code></td>
+<td style="text-align:center">94</td>
+<td style="text-align:center"><code>^</code></td>
+<td style="text-align:center">118</td>
+<td style="text-align:center"><code>v</code></td>
+</tr>
+<tr>
+<td style="text-align:center">47</td>
+<td style="text-align:center"><code>/</code></td>
+<td style="text-align:center">71</td>
+<td style="text-align:center"><code>G</code></td>
+<td style="text-align:center">95</td>
+<td style="text-align:center"><code>_</code></td>
+<td style="text-align:center">119</td>
+<td style="text-align:center"><code>w</code></td>
+</tr>
+<tr>
+<td style="text-align:center">48</td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:center">72</td>
+<td style="text-align:center"><code>H</code></td>
+<td style="text-align:center">96</td>
+<td style="text-align:center">`</td>
+<td style="text-align:center">120</td>
+<td style="text-align:center"><code>x</code></td>
+</tr>
+<tr>
+<td style="text-align:center">49</td>
+<td style="text-align:center"><code>1</code></td>
+<td style="text-align:center">73</td>
+<td style="text-align:center"><code>I</code></td>
+<td style="text-align:center">97</td>
+<td style="text-align:center"><code>a</code></td>
+<td style="text-align:center">121</td>
+<td style="text-align:center"><code>y</code></td>
+</tr>
+<tr>
+<td style="text-align:center">50</td>
+<td style="text-align:center"><code>2</code></td>
+<td style="text-align:center">74</td>
+<td style="text-align:center"><code>J</code></td>
+<td style="text-align:center">98</td>
+<td style="text-align:center"><code>b</code></td>
+<td style="text-align:center">122</td>
+<td style="text-align:center"><code>z</code></td>
+</tr>
+<tr>
+<td style="text-align:center">51</td>
+<td style="text-align:center"><code>3</code></td>
+<td style="text-align:center">75</td>
+<td style="text-align:center"><code>K</code></td>
+<td style="text-align:center">99</td>
+<td style="text-align:center"><code>c</code></td>
+<td style="text-align:center">123</td>
+<td style="text-align:center"><code>&#123;</code></td>
+</tr>
+<tr>
+<td style="text-align:center">52</td>
+<td style="text-align:center"><code>4</code></td>
+<td style="text-align:center">76</td>
+<td style="text-align:center"><code>L</code></td>
+<td style="text-align:center">100</td>
+<td style="text-align:center"><code>d</code></td>
+<td style="text-align:center">124</td>
+<td style="text-align:center">|</td>
+</tr>
+<tr>
+<td style="text-align:center">53</td>
+<td style="text-align:center"><code>5</code></td>
+<td style="text-align:center">77</td>
+<td style="text-align:center"><code>M</code></td>
+<td style="text-align:center">101</td>
+<td style="text-align:center"><code>e</code></td>
+<td style="text-align:center">125</td>
+<td style="text-align:center"><code>&#125;</code></td>
+</tr>
+<tr>
+<td style="text-align:center">54</td>
+<td style="text-align:center"><code>6</code></td>
+<td style="text-align:center">78</td>
+<td style="text-align:center"><code>N</code></td>
+<td style="text-align:center">102</td>
+<td style="text-align:center"><code>f</code></td>
+<td style="text-align:center">126</td>
+<td style="text-align:center"><code>~</code></td>
+</tr>
+<tr>
+<td style="text-align:center">55</td>
+<td style="text-align:center"><code>7</code></td>
+<td style="text-align:center">79</td>
+<td style="text-align:center"><code>O</code></td>
+<td style="text-align:center">103</td>
+<td style="text-align:center"><code>g</code></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ASCII-的天花板与编码战国时代">ASCII 的天花板与编码战国时代</h3>
+<p>ASCII 对英文非常够用：26 个字母、10 个数字、常用标点，再加 33 个控制符就齐了。但 128 个位置对其他语言来说完全不够：</p>
+<ul>
+<li>西欧语言有 <code>é</code>、<code>ü</code>、<code>ñ</code> 等带变音符号的字母；</li>
+<li>俄语有西里尔字母，阿拉伯语、希腊语各有自己的字母体系；</li>
+<li>中文常用字就有几千个，还有日韩文字。</li>
+</ul>
+<p>ASCII 只用字节的低 7 位，于是大家打起了「<strong>最高位（第 8 位）</strong>」的主意：把 <code>128 ~ 255</code> 这 128 个位置拿来放自己的字符。结果每个地区都定义了一套互不兼容的「扩展 ASCII」：</p>
+<ul>
+<li><strong>Latin-1（ISO 8859-1）</strong>：西欧语言扩展，比如 <code>é</code> 是 <code>0xE9</code>。</li>
+<li><strong>GB2312 / GBK</strong>：中文简体编码。GB2312 于 1980 年发布，用两个字节表示一个汉字；后来的 <strong>GBK</strong> 是它的扩展超集，增加了繁体、生僻字和更多符号（Windows 中文系统里的默认编码常常就是 GBK / CP936）。</li>
+<li><strong>Big5</strong>：繁体中文常用编码。</li>
+</ul>
+<p>这就埋下了乱码的种子：<strong>同一段字节 <code>0xE9</code>，按 Latin-1 读是 <code>é</code>，按 GBK 读可能只是某个汉字的一半</strong>。如果一份文件用 UTF-8 保存，却用 GBK 去解码，或者反过来，字节被按另一本字典解释，屏幕上就会出现莫名其妙的汉字——也就是下一节要拆解的「乱码」。</p>
+<h2 id="Unicode：给全世界每个字符一个编号">Unicode：给全世界每个字符一个编号</h2>
+<p>1991 年 Unicode 标准诞生，目标很宏大：<strong>给全世界所有文字的每一个字符分配一个唯一编号</strong>，不再让不同国家各用一套互相冲突的编码。</p>
+<h3 id="码点（Code-Point）：编号不等于字节">码点（Code Point）：编号不等于字节</h3>
+<p>在 Unicode 里，每个字符分到的编号叫做<strong>码点（Code Point）</strong>，写作 <code>U+</code> 加上十六进制数，范围是 <strong><code>U+0000</code> 到 <code>U+10FFFF</code></strong>。</p>
+<p>算一下容量：<code>0x10FFFF + 1 = 1,114,112</code>，即大约 <strong>111.4 万个</strong>码位（注意十六进制 <code>10FFFF</code> 不是一百万，前导 <code>1</code> 在十六进制里代表 <code>16^5 = 1,048,576</code>）。其中 <code>U+0000</code> ~ <code>U+FFFF</code> 这最初的 65,536 个位置称为<strong>基本多文种平面（BMP）</strong>，绝大部分常用汉字、拉丁字母、标点都在这个范围内； emoji 和生僻字很多落在更高的<strong>辅助平面</strong>上。</p>
+<p>举几个例子：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">字符</th>
+<th style="text-align:center">Unicode 码点</th>
+<th style="text-align:center">十进制码点值</th>
+<th style="text-align:center">UTF-8 字节</th>
+<th style="text-align:center">UTF-16 字节（大端）</th>
+<th style="text-align:center">UTF-32 字节（大端）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><code>A</code></td>
+<td style="text-align:center"><code>U+0041</code></td>
+<td style="text-align:center">65</td>
+<td style="text-align:center"><code>41</code></td>
+<td style="text-align:center"><code>00 41</code></td>
+<td style="text-align:center"><code>00 00 00 41</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><code>中</code></td>
+<td style="text-align:center"><code>U+4E2D</code></td>
+<td style="text-align:center">20013</td>
+<td style="text-align:center"><code>E4 B8 AD</code></td>
+<td style="text-align:center"><code>4E 2D</code></td>
+<td style="text-align:center"><code>00 00 4E 2D</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><code>😀</code></td>
+<td style="text-align:center"><code>U+1F600</code></td>
+<td style="text-align:center">128512</td>
+<td style="text-align:center"><code>F0 9F 98 80</code></td>
+<td style="text-align:center"><code>D8 3D DE 00</code></td>
+<td style="text-align:center"><code>00 01 F6 00</code></td>
+</tr>
+</tbody>
+</table>
+<p>观察这张表，最重要的结论来了：</p>
+<blockquote>
+<p><strong>Unicode 只规定了「字符 → 码点编号」，没有规定这个编号在文件里怎么存成字节。</strong> 同一个码点，可以用 UTF-8、UTF-16 或 UTF-32 存成完全不同长度的字节序列。</p>
+</blockquote>
+<p>为什么不直接把码点当整数存（比如所有字符一律 4 字节，即 <strong>UTF-32</strong>）？因为如果一篇纯英文文档有 100 万个字符，ASCII 只要 1 MB，UTF-32 却要 4 MB，其中 3 个字节还全是 <code>00</code>。于是人们设计了更节省空间的 UTF-16 和 UTF-8。</p>
+<h3 id="UTF-16-与代理对（Surrogate-Pair）：为什么-Java-里-😀-length-是-2">UTF-16 与代理对（Surrogate Pair）：为什么 Java 里 <code>&quot;😀&quot;.length</code> 是 2</h3>
+<p><strong>UTF-16</strong> 用 <strong>1 个或 2 个 16 位码元（Code Unit）</strong> 表示一个字符，每个码元占 2 个字节：</p>
+<ul>
+<li>对于 <code>U+0000</code> ~ <code>U+FFFF</code> 的 BMP 字符（比如 <code>A</code> 和 <code>中</code>），码点直接就是 UTF-16 码元：存 2 个字节。<code>中</code>（<code>U+4E2D</code>）存为 <code>4E 2D</code>（大端序）。</li>
+<li>对于 <code>U+10000</code> 及以上的字符（比如 emoji <code>😀</code>，<code>U+1F600</code>），一个 16 位数不够用了，需要用<strong>一对</strong>码元来表示，称为<strong>代理对（Surrogate Pair）</strong>。</li>
+</ul>
+<p>Unicode 专门划出两块保留区用来当代理对：<code>0xD800 ~ 0xDBFF</code> 作<strong>高代理项（High Surrogate）</strong>，<code>0xDC00 ~ 0xDFFF</code> 作<strong>低代理项（Low Surrogate）</strong>，它们本身不对应任何独立字符。换算公式是：</p>
+<p><strong>1. 把码点减去 <code>0x10000</code>，得到 20 位偏移量</strong></p>
+<p><code>0x1F600 - 0x10000 = 0xF600</code>（二进制 <code>1111 0110 0000 0000</code>，不足 20 位前面补 0 成 <code>0000 1111 0110 0000 0000</code>）</p>
+<p><strong>2. 把 20 位拆成高 10 位和低 10 位，分别拼上两段固定前缀</strong></p>
+<ul>
+<li>高代理项：取高 10 位 <code>00 0011 1101</code>（即 <code>0xF600 &gt;&gt; 10 = 0x3D</code>），加上 <code>0xD800</code>：<br>
+<code>0xD800 + 0x3D = 0xD83D</code></li>
+<li>低代理项：取低 10 位 <code>10 0000 0000</code>（即 <code>0xF600 &amp; 0x3FF = 0x200</code>），加上 <code>0xDC00</code>：<br>
+<code>0xDC00 + 0x200 = 0xDE00</code></li>
+</ul>
+<p>所以在 UTF-16 里，<code>😀</code> 存为 <code>D83D DE00</code>（大端字节序列 <code>D8 3D DE 00</code>，共 <strong>4 个字节</strong>）。反过来从 UTF-16 还原码点时，只要看到 <code>0xD800 ~ 0xDBFF</code> 就知道后面还跟着半个字，需要合并成一对再解码。</p>
+<p><strong>这正好解释了文章开头的第一个问题</strong>：Java 的 <code>String</code> 和 JavaScript 的字符串底层采用 UTF-16，<code>str.length</code> 返回的是 <strong>16 位码元的个数</strong>，而不是「人类眼里的字符个数」：</p>
+<ul>
+<li><code>&quot;A&quot;.length</code> → 1</li>
+<li><code>&quot;中&quot;.length</code> → 1</li>
+<li><code>&quot;😀&quot;.length</code> → <strong>2</strong>（一个代理对占两个 <code>char</code>）</li>
+</ul>
+<p>如果程序按 <code>.length</code> 去 <code>charAt(1)</code> 截取 <code>&quot;😀&quot;</code>，只会拿到孤零零的低代理项 <code>0xDE00</code>，输出一个坏掉的半个字符。而 Python 3 的 <code>str</code> 按码点存储，所以 Python 里 <code>len(&quot;😀&quot;)</code> 是 <code>1</code>。</p>
+<h3 id="UTF-8：兼容-ASCII-的变长编码之王">UTF-8：兼容 ASCII 的变长编码之王</h3>
+<p><strong>UTF-8</strong> 是目前互联网上绝对主流的编码（网页、接口、源码文件几乎都是它）。它的设计极其精妙：</p>
+<ol>
+<li><strong>完全向后兼容 ASCII</strong>：<code>0 ~ 127</code> 的字符编码与 ASCII 一模一样，只占 <strong>1 个字节</strong>且最高位为 <code>0</code>。一份英文 ASCII 文件直接就是合法的 UTF-8 文件，老系统读 UTF-8 英文完全不出错。</li>
+<li><strong>变长省空间</strong>：常用字符 1~3 字节，汉字大多 3 字节，emoji 等辅助平面字符 4 字节，比 UTF-32 省得多。</li>
+<li><strong>自同步（Self-Synchronizing）</strong>：看一眼字节的首位特征，就能知道它是「字符的开头」还是「某个字的中间字节」，从字节流中间任意位置都能快速找到下一个字符边界。</li>
+</ol>
+<p>UTF-8 的位模板如下（<code>x</code> 表示用来填码点二进制位的空位）：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">码点范围（十六进制）</th>
+<th style="text-align:center">占用字节数</th>
+<th style="text-align:center">第 1 字节</th>
+<th style="text-align:center">第 2 字节</th>
+<th style="text-align:center">第 3 字节</th>
+<th style="text-align:center">第 4 字节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><code>00000000 ~ 0000007F</code>（0~127）</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center"><code>0xxxxxxx</code></td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">—</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>00000080 ~ 000007FF</code></td>
+<td style="text-align:center">2</td>
+<td style="text-align:center"><code>110xxxxx</code></td>
+<td style="text-align:center"><code>10xxxxxx</code></td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">—</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>00000800 ~ 0000FFFF</code>（含常用汉字）</td>
+<td style="text-align:center">3</td>
+<td style="text-align:center"><code>1110xxxx</code></td>
+<td style="text-align:center"><code>10xxxxxx</code></td>
+<td style="text-align:center"><code>10xxxxxx</code></td>
+<td style="text-align:center">—</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>00010000 ~ 0010FFFF</code>（含 emoji）</td>
+<td style="text-align:center">4</td>
+<td style="text-align:center"><code>11110xxx</code></td>
+<td style="text-align:center"><code>10xxxxxx</code></td>
+<td style="text-align:center"><code>10xxxxxx</code></td>
+<td style="text-align:center"><code>10xxxxxx</code></td>
+</tr>
+</tbody>
+</table>
+<p>注意规律：<strong>首字节开头有几个 <code>1</code>，后面就跟着几个 <code>10xxxxxx</code> 续字节</strong>；续字节永远以 <code>10</code> 开头（数值 <code>0x80 ~ 0xBF</code>），所以绝不会和首字节混淆。</p>
+<h4 id="手算示例-1：汉字-中-（U-4E2D）转-UTF-8">手算示例 1：汉字 <code>'中'</code>（<code>U+4E2D</code>）转 UTF-8</h4>
+<ol>
+<li><strong>查范围定模板</strong>：<code>0x4E2D</code> 落在 <code>0x0800 ~ 0xFFFF</code>，用 3 字节模板 <code>1110xxxx 10xxxxxx 10xxxxxx</code>。模板中留给数据的位数是 <code>4 + 6 + 6 = 16</code> 位。</li>
+<li><strong>码点转 16 位二进制，按 4-6-6 切分</strong>：<br>
+<code>0x4E2D = 4 14 2 13</code> → <code>0100 1110 0010 1101</code> → 切分为 <code>0100</code>、<code>111000</code>、<code>101101</code>。</li>
+<li><strong>填进模板</strong>：
+<ul>
+<li>第 1 字节：<code>1110</code> + <code>0100</code> = <code>1110 0100</code> = <code>0xE4</code></li>
+<li>第 2 字节：<code>10</code> + <code>111000</code> = <code>10 111000</code> = <code>0xB8</code></li>
+<li>第 3 字节：<code>10</code> + <code>101101</code> = <code>10 101101</code> = <code>0xAD</code></li>
+</ul>
+</li>
+</ol>
+<p>所以 <code>'中'</code> 的 UTF-8 编码是 <strong><code>E4 B8 AD</code></strong>（3 个字节）。你可以用任意文本编辑器以 UTF-16 或十六进制查看器打开一个只含「中」的 UTF-8 文件，看到的正是这三个字节。</p>
+<h4 id="手算示例-2：emoji-😀-（U-1F600）转-UTF-8">手算示例 2：emoji <code>'😀'</code>（<code>U+1F600</code>）转 UTF-8</h4>
+<ol>
+<li><code>0x1F600</code> 落在 <code>0x10000 ~ 0x10FFFF</code>，用 4 字节模板，可容纳 <code>3 + 6 + 6 + 6 = 21</code> 位。</li>
+<li><code>0x1F600</code> 转 21 位二进制并切成 3-6-6-6 四段：
+<ul>
+<li>原值二进制：<code>1 1111 0110 0000 0000</code>（共 17 位）→ 补 4 个前导 0 成 21 位：<code>000 011111 100000 000000</code>（即高 3 位 <code>000</code>、次 6 位 <code>011111</code>、再 6 位 <code>100000</code>、低 6 位 <code>000000</code>）。</li>
+</ul>
+</li>
+<li>逐段套前缀：
+<ul>
+<li><code>11110</code> + <code>000</code> = <code>1111 0000</code> = <code>F0</code></li>
+<li><code>10</code> + <code>011111</code> = <code>10 011111</code> = <code>9F</code></li>
+<li><code>10</code> + <code>100000</code> = <code>10 100000</code> = <code>98</code></li>
+<li><code>10</code> + <code>000000</code> = <code>10 000000</code> = <code>80</code></li>
+</ul>
+</li>
+</ol>
+<p>所以 <code>'😀'</code> 的 UTF-8 编码是 <strong><code>F0 9F 98 80</code></strong>，与前面大表完全一致。</p>
+<h4 id="UTF-8-的字节序与-BOM">UTF-8 的字节序与 BOM</h4>
+<p>UTF-8 是按字节顺序拼接编码的，不存在 UTF-16 那种「先存高字节还是先存低字节」的字节序问题。不过 Windows 记事本等工具有时会在 UTF-8 文件最开头写上一个 3 字节的 <strong>BOM（字节顺序标记）<code>EF BB BF</code></strong>（即码点 <code>U+FEFF</code>）。</p>
+<p>大多数解析器能识别并跳过它，但如果老程序或某些 CSV 工具不认 BOM，文件第一列的表头名字就可能莫名多出三个看不见的字符，导致程序找不到列。遇到「明明看起来一样的字符串却不相等」，排查一下是不是开头藏了 <code>EF BB BF</code>。</p>
+<h2 id="乱码：字节与解码器之间的误会">乱码：字节与解码器之间的误会</h2>
+<p>乱码（俗称 Mojibake）的本质只有一句话：<strong>写文件时用编码 A 把字符变成字节，读文件时却拿编码 B 的字典去翻译这些字节</strong>。下面几个网络名梗，每一个都能精确推导出来。</p>
+<h3 id="梗-1：-你好-变成-浣犲ソ">梗 1：<code>&quot;你好&quot;</code> 变成 <code>浣犲ソ</code></h3>
+<p><code>'你好'</code> 的 UTF-8 字节是：</p>
+<ul>
+<li><code>你</code>（<code>U+4F60</code>）→ <code>E4 BD A0</code></li>
+<li><code>好</code>（<code>U+597D</code>）→ <code>E5 A5 BD</code></li>
+</ul>
+<p>连起来是 6 个字节：<code>E4 BD A0 E5 A5 BD</code>。如果别人用 <strong>GBK</strong> 打开它，GBK 按「<strong>两字节一个汉字</strong>」的方式切分，得到三组双字节序列：<code>E4 BD</code>、<code>A0 E5</code>、<code>A5 BD</code>。</p>
+<p>查 GBK 码表，这三个双字节序列对应的汉字恰好就是：</p>
+<p><code>E4 BD</code> → <code>浣</code>，<code>A0 E5</code> → <code>犲</code>，<code>A5 BD</code> → <code>ソ</code></p>
+<p>于是 <code>你好</code> 就变成了 <strong><code>浣犲ソ</code></strong>。这不是乱码字库出错，而是解码器一丝不苟地执行了「GBK 两字节一组」的规则。</p>
+<h3 id="梗-2：替换字符-U-FFFD-与-锟斤拷">梗 2：替换字符 <code>U+FFFD</code> 与 <code>锟斤拷</code></h3>
+<p>如果用 UTF-8 解码器读到<strong>不符合 UTF-8 模板</strong>的字节序列，解码器不会直接崩溃，而是用 Unicode 专门规定的<strong>替换字符</strong>（<code>�</code>，码点 <code>U+FFFD</code>，官方名称 Replacement Character）顶上去。</p>
+<p>问题来了：很多老系统把文本转成 UTF-8 时，把原本在 GBK 里好好的汉字替换成了 <code>�</code>；接下来<strong>又把含 <code>�</code> 的字符串按 UTF-8 存盘，再用 GBK 打开</strong>。神奇的事发生了：</p>
+<ol>
+<li><code>�</code>（<code>U+FFFD</code>）本身是 3 个 UTF-8 字节：<strong><code>EF BF BD</code></strong>。</li>
+<li><strong>两个连续的 <code>�</code></strong> 在 UTF-8 里就是 6 个字节：<br>
+<code>EF BF BD EF BF BD</code>。</li>
+<li>用 GBK（每 2 字节切一组）重新切分这 6 个字节，得到三组双字节组合：
+<ul>
+<li><code>EF BF</code> → 查 GBK 表 = <strong><code>锟</code></strong>（<code>U+951F</code>）</li>
+<li><code>BD EF</code> → 查 GBK 表 = <strong><code>斤</code></strong>（<code>U+65A4</code>）</li>
+<li><code>BF BD</code> → 查 GBK 表 = <strong><code>拷</code></strong>（<code>U+62F7</code>）</li>
+</ul>
+</li>
+</ol>
+<p>拼在一起，正好就是 <strong><code>锟斤拷</code></strong>！如果有 4 个 <code>�</code>，6 字节一循环就会得到 <code>锟斤拷锟斤拷</code>。</p>
+<p>事实上，把「中文」两个字的 GBK 字节 <code>D6 D0 CE C4</code> 错误地用 UTF-8 解码（容错替换），会产生 4 个 <code>�</code>，再按上面两步走一遍，得到的恰好就是四个字的 <strong><code>锟斤拷锟斤拷</code></strong>。以后在网页或日志里看到它，基本就能断定：这里发生了「GBK 字节被当 UTF-8 解码替换，再二次编码」的事故。</p>
+<h3 id="梗-3：烫烫烫-和-屯屯屯（不是乱码，是没初始化内存）">梗 3：<code>烫烫烫</code> 和 <code>屯屯屯</code>（不是乱码，是没初始化内存）</h3>
+<p>这两个词常出现在老程序员调试 C/C++ 程序时，严格来说它们不是编码错误，而是<strong>编译器调试模式的内存填充标记</strong>：</p>
+<ul>
+<li>微软 Visual Studio（MSVC）在 Debug 模式下，会把<strong>栈上未初始化的局部变量</strong>内存填成 <code>0xCC</code>（这个值是 x86 汇编里的 <code>INT 3</code> 断点指令机器码，方便抓野指针）。</li>
+<li>如果一个 <code>char</code> 数组没初始化就被当字符串打印，里面全是 <code>0xCC</code>。而 <strong><code>CC CC</code>（<code>0xCCCC</code>）恰好是 GBK 里「烫」字的编码</strong>，于是一串 <code>烫烫烫烫</code> 就冒了出来。</li>
+<li>同理，堆上分配后未初始化的内存常被填成 <code>0xCD</code>，而 <strong><code>CD CD</code>（<code>0xCDCD</code>）恰好是 GBK 里的「屯」字</strong>，于是打印出一串 <code>屯屯屯屯</code>。</li>
+</ul>
+<p>所以看到 <code>烫烫烫</code> 别去查字体或 UTF-8，先检查是不是有数组忘了初始化、或者数组末尾漏写了 <code>\0</code>（NUL 结束符，C 的 <code>printf(&quot;%s&quot;, ...)</code> 会一直读到 <code>\0</code> 才停）。</p>
+<h3 id="工程上如何防乱码">工程上如何防乱码</h3>
+<ol>
+<li><strong>全链路统一 UTF-8</strong>：源码文件保存为 UTF-8（不带 BOM），文本编辑器、编译器（如 Java 的 <code>javac -encoding UTF-8</code>）参数保持一致。</li>
+<li><strong>网页明确声明编码</strong>：HTML 的 <code>&lt;head&gt;</code> 第一行写上 <code>&lt;meta charset=&quot;UTF-8&quot;&gt;</code>；HTTP 响应头带上 <code>Content-Type: text/html; charset=utf-8</code>。浏览器如果猜错编码，整页中文都会变成乱码。</li>
+<li><strong>不要依赖平台默认编码</strong>：Java 里 <code>new String(bytes)</code>、<code>getBytes()</code> 或 <code>Files.readString(path)</code> 默认用系统编码——中文 Windows 上往往是 <strong>GBK</strong>，放到 Linux 服务器（默认 UTF-8）上结果就变了。永远显式指定：<code>str.getBytes(StandardCharsets.UTF_8)</code>、<code>new String(bytes, StandardCharsets.UTF_8)</code>。</li>
+<li><strong>MySQL 建库用 <code>utf8mb4</code>，不要用 <code>utf8</code></strong>：历史原因导致 MySQL 里名叫 <code>utf8</code> 的编码其实是残血版 <code>utf8mb3</code>——<strong>最多只支持 3 个字节</strong>。而所有 emoji（4 字节 UTF-8）以及生僻汉字插进去会直接报错或被截断。<code>utf8mb4</code> 才是完整的 4 字节 UTF-8。</li>
+<li><strong>网络传输与接口</strong>：URL 参数和表单非 ASCII 字符要做百分号编码（<code>%E4%B8%AD</code> 就是 <code>'中'</code> 的 UTF-8 字节 <code>E4 B8 AD</code> 写成 <code>%XX</code> 形式）；后端框架务必显式设置请求和响应的字符集。</li>
+</ol>
+<h2 id="字体与字形：码点有了，为什么还显示不出来？">字体与字形：码点有了，为什么还显示不出来？</h2>
+<p>假设字符已经正确解码成了码点 <code>U+4E2D</code>，电脑怎么知道该在屏幕上画一个「中」字，而不是一个方框？</p>
+<h3 id="从码点到像素：字体里的-cmap-映射表">从码点到像素：字体里的 cmap 映射表</h3>
+<p>操作系统显示文字大致分两步：</p>
+<ol>
+<li><strong>查字形（Glyph）</strong>：打开当前使用的<strong>字体文件</strong>（如微软雅黑 <code>msyh.ttc</code>、苹方 <code>PingFang.ttc</code>，常见后缀 <code>.ttf</code> / <code>.otf</code> / <code>.ttc</code>）。字体文件内部有一张 <code>cmap</code>（Character Map）表，记录「<strong>码点 → 字形编号</strong>」的对应关系，再按字形编号找到轮廓曲线或点阵，最终渲染成像素。</li>
+<li><strong>字体回退（Font Fallback）</strong>：如果你正在用英文字体（比如 Consolas）写一个「中」字，这个字体文件的 <code>cmap</code> 表里根本没有 <code>U+4E2D</code>。现代操作系统会<strong>自动去别的字体里找</strong>（比如自动换成微软雅黑），所以你很少遇到英文软件里全是方框的情况。</li>
+</ol>
+<p><strong>为什么还会出现豆腐块 <code>□</code>（Tofu）？</strong> 当系统<strong>翻遍了所有已安装字体都找不到这个码点</strong>（常见于冷门生僻字、最新的 emoji 或者缺少中文字体的 Linux 服务器），就只能画出一个缺字占位符——空心方框 <code>□</code>，因为长得像豆腐块而得名。一个程序在别人电脑上能显示 emoji、在你的旧系统上全是方框，通常不是编码坏了，而是<strong>你的字体太老，还没收录这个新 emoji 的字形</strong>。</p>
+<h3 id="一个「字符」到底怎么数？码点数、UTF-16-长度与-UTF-8-字节数">一个「字符」到底怎么数？码点数、UTF-16 长度与 UTF-8 字节数</h3>
+<p>我们把今天验证过的真实数据汇总成一张表，彻底分清三个概念：</p>
+<ul>
+<li><strong>码点数（Code Point Count）</strong>：Unicode 编号的个数（用户感知的「字符」有时还要再考虑字素簇，见下文）。</li>
+<li><strong>Java / JS 的 <code>length</code></strong>：UTF-16 码元个数（1 个码元 = 2 字节）。</li>
+<li><strong>UTF-8 字节数</strong>：文件或网络中实际占用的字节数。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">字符串内容</th>
+<th style="text-align:left">组成说明</th>
+<th style="text-align:center">码点数</th>
+<th style="text-align:center">Java / JS <code>.length</code></th>
+<th style="text-align:center">UTF-8 字节数</th>
+<th style="text-align:left">UTF-8 字节序列（十六进制）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><code>&quot;hello&quot;</code></td>
+<td style="text-align:left">5 个 ASCII 字母</td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">5</td>
+<td style="text-align:left"><code>68 65 6C 6C 6F</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><code>&quot;中&quot;</code></td>
+<td style="text-align:left">1 个常用汉字</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">3</td>
+<td style="text-align:left"><code>E4 B8 AD</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><code>&quot;é&quot;</code></td>
+<td style="text-align:left">预组字符 <code>U+00E9</code></td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">2</td>
+<td style="text-align:left"><code>C3 A9</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><code>&quot;é&quot;</code></td>
+<td style="text-align:left">字母 <code>e</code> + 组合尖音符 <code>U+0301</code></td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">3</td>
+<td style="text-align:left"><code>65 CC 81</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><code>&quot;❤️&quot;</code></td>
+<td style="text-align:left"><code>U+2764</code>（黑心）+ <code>U+FE0F</code>（变体选择符，指定彩色 emoji 样式）</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">6</td>
+<td style="text-align:left"><code>E2 9D A4 EF B8 8F</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><code>&quot;😀&quot;</code></td>
+<td style="text-align:left">1 个辅助平面码点</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">4</td>
+<td style="text-align:left"><code>F0 9F 98 80</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><code>&quot;👨‍👩‍👧&quot;</code></td>
+<td style="text-align:left">3 个 emoji + 2 个零宽连字符 <code>U+200D</code></td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">8</td>
+<td style="text-align:center">18</td>
+<td style="text-align:left"><code>F0 9F 91 A8</code> <code>E2 80 8D</code> <code>F0 9F 91 A9</code> <code>E2 80 8D</code> <code>F0 9F 91 A7</code></td>
+</tr>
+</tbody>
+</table>
+<p>这张表里藏着好几个日常开发容易踩的坑：</p>
+<ul>
+<li><strong>看上去一样，底层字节却不同</strong>：<code>'é'</code>（预组形式 <code>U+00E9</code>）和 <code>'é'</code>（<code>e</code> 后紧跟组合符 <code>U+0301</code>）肉眼几乎无法分辨，但码点数、UTF-8 字节数完全不同。如果直接比较字符串或拿来当数据库键值，可能判定不相等——需要先做 <strong>Unicode 规范化（Normalization，如 NFC）</strong>。Java 用 <code>Normalizer.normalize(s, Normalizer.Form.NFC)</code>，Python 用 <code>unicodedata.normalize('NFC', s)</code>。</li>
+<li><strong>组合 emoji 是「拼装」出来的</strong>：<code>&quot;👨‍👩‍👧&quot;</code> 一家三口的图案，并不是某个单一编码，而是「男人 <code>U+1F468</code> + 零宽连字符 <code>U+200D</code> + 女人 <code>U+1F469</code> + <code>U+200D</code> + 女孩 <code>U+1F467</code>」拼起来的。在不支持这个组合的旧系统上，它会拆成三个独立的小人 emoji 排成一排显示。它的码点数是 5，Java/JS 长度是 8。</li>
+<li><strong>字素簇（Grapheme Cluster）</strong>：用户真正理解的「一个可独立编辑的字符」叫字素簇。JavaScript 里可以用 <code>Intl.Segmenter</code>（<code>granularity: 'grapheme'</code>）按字素簇切分字符串，Java 较新版本也可借助 <code>BreakIterator</code> 或第三方库处理。</li>
+</ul>
+<h3 id="不要按字节硬切字符串">不要按字节硬切字符串</h3>
+<p>最后一个非常实用的提醒：如果一个汉字在 UTF-8 里占 3 个字节，<strong>千万不要为了做字符串截断、分片或对齐宽度，按固定字节偏移去切字符串</strong>。</p>
+<p>比如对 UTF-8 字节 <code>E4 B8 AD</code>（<code>'中'</code>）只截取前 2 个字节 <code>E4 B8</code> 再解码，第 3 个字节 <code>AD</code> 落单，结果必然触发解码错误变成 <code>EF BF BD</code> 之外的残缺替换符 <code>�</code>，甚至把多字节字符拦腰截断产生非法序列。需要截断文本时，请按字符（码点或字素簇）来切；只有做底层协议、解析二进制包时，才严格按字节偏移操作并确保边界落在完整编码单元之间。</p>
+<h2 id="小结-3">小结</h2>
+<p>让我们回到开头的四个问题，现在可以给出清晰的答案了：</p>
+<ol>
+<li><strong>为什么 <code>&quot;😀&quot;.length</code> 在 Java 里是 2、Python 里是 1？</strong><br>
+Java（和 JS）的 <code>length</code> 数的是 UTF-16 码元个数，<code>😀</code> 码点 <code>U+1F600</code> 超出了 BMP，需要一对代理项（<code>0xD83D</code> + <code>0xDE00</code>）共 2 个 <code>char</code>；Python 按码点计数，所以是 1。若求 Java 码点数，用 <code>str.codePointCount(0, str.length())</code>。</li>
+<li><strong>「浣犲ソ」「锟斤拷」「烫烫烫」怎么来的？</strong><br>
+前两个来自编码错配：UTF-8 的「你好」（<code>E4 BD A0 E5 A5 BD</code>）被按 GBK 两字节一组读成了 <code>浣犲ソ</code>；连续两个替换字符 <code>�</code> 的 UTF-8 字节 <code>EF BF BD EF BF BD</code> 按 GBK 两两配对，正好是 <code>锟斤拷</code>。「烫烫烫」则是 <code>0xCCCC</code> 栈填充字节在 GBK 下的字形，提示你内存没初始化。</li>
+<li><strong>Unicode 码点和 UTF-8/UTF-16 是一回事吗？</strong><br>
+不是。码点是抽象编号（如 <code>'中'</code> = <code>U+4E2D</code>），UTF-8/UTF-16/UTF-32 是把编号落成具体字节的规则：<code>'中'</code> 在 UTF-8 是 <code>E4 B8 AD</code>（3 字节），在 UTF-16 是 <code>4E 2D</code>（2 字节）。</li>
+<li><strong>为什么有编码却显示成方框 <code>□</code>？</strong><br>
+编码只负责还原出正确的码点，把码点画成什么样取决于<strong>字体文件的字形映射表</strong>。所有字体都没收录该码点（或系统字体回退失败）时，就会显示缺字符号 <code>□</code>。</li>
+</ol>
+<p>回顾整个「二进制」系列：<strong>整数与进制</strong>让我们看懂位权，<strong>浮点数</strong>解释了精度与范围，<strong>补码</strong>让负数加减法融入同一套加法器，而<strong>字符编码</strong>则把二进制位翻译成了我们每天都在读的文字和表情。底层不过 0 和 1，但因为有了精确的规则，它们才能承载整个数字世界。</p>
+<h2 id="参考资料-2">参考资料</h2>
+<ul>
+<li>Charles Petzold，《编码：隐匿在计算机软硬件背后的语言》（<em>Code: The Hidden Language of Computer Hardware and Software</em>）</li>
+<li><a target="_blank" rel="noopener" href="https://ascii.org.cn/">ASCII 码表在线查询</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.unicode.org/">Unicode 联盟官方网站</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc3629">RFC 3629: UTF-8, a transformation format of ISO 10646</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf">The Unicode Standard 5.18: UTF-16 与代理项编码规则</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/binary/" rel="tag"># binary</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/24/binary3/" rel="prev" title="计算机中的二进制-负数">
+                  <i class="fa fa-chevron-left"></i> 计算机中的二进制-负数
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+
+<div class="copyright">
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">穷野</span>
+</div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">65k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">59 分钟</span>
+  </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/next-boot.js"></script>
+
+  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.0/search.js" integrity="sha256-vXZMYLEqsROAXkEw93GGIvaB2ab+QW6w3+1ahD9nXXA=" crossorigin="anonymous"></script>
+<script src="/js/third-party/search/local-search.js"></script>
+
+
+
+
+
+  
+
+
+
+
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"fdrama/fdrama.github.io","issue_term":"pathname","theme":"github-light"}</script>
+<script src="/js/third-party/comments/utterances.js"></script>
+
+</body>
+</html>
