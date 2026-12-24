@@ -118,7 +118,7 @@ public void add(int num) {
 
 1. 从最高层开始，从左到右搜索，直到找到第一个大于等于$17$的元素，然后转到下一层。
 
-![Alt text](image-4.png)
+![Alt text](../../images/skiplist/image-4.png)
 
 ```java
 /**
