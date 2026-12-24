@@ -29,6 +29,10 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
+  - "2022/08/05/binary/**"
+  - "2022/08/11/binary2/**"
+  - "2026/12/24/binary3/**"
+  - "2026/12/24/binary4/**"
 
 # Writing
 new_post_name: :title.md # File name of new posts
