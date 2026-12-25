@@ -34,7 +34,7 @@
 <meta property="og:image" content="https://fdrama.github.io/images/binary-text/mojibake-pipeline.png">
 <meta property="og:image" content="https://fdrama.github.io/images/binary-text/font-tofu-flow.png">
 <meta property="article:published_time" content="2026-12-24T02:30:00.000Z">
-<meta property="article:modified_time" content="2026-12-24T16:28:22.532Z">
+<meta property="article:modified_time" content="2026-12-25T00:43:13.023Z">
 <meta property="article:author" content="穷野">
 <meta property="article:tag" content="binary">
 <meta name="twitter:card" content="summary">
@@ -1089,7 +1089,7 @@ mjx-container[display="true"] + br {
 </ul>
 <h3 id="不要按字节硬切字符串">不要按字节硬切字符串</h3>
 <p>最后一个非常实用的提醒：如果一个汉字在 UTF-8 里占 3 个字节，<strong>千万不要为了做字符串截断、分片或对齐宽度，按固定字节偏移去切字符串</strong>。</p>
-<p>比如对 UTF-8 字节 <code>E4 B8 AD</code>（<code>'中'</code>）只截取前 2 个字节 <code>E4 B8</code> 再解码，第 3 个字节 <code>AD</code> 落单，结果必然触发解码错误变成 <code>EF BF BD</code> 之外的残缺替换符 <code>�</code>，甚至把多字节字符拦腰截断产生非法序列。需要截断文本时，请按字符（码点或字素簇）来切；只有做底层协议、解析二进制包时，才严格按字节偏移操作并确保边界落在完整编码单元之间。</p>
+<p>比如对 UTF-8 字节 <code>E4 B8 AD</code>（<code>'中'</code>）只截取前 2 个字节 <code>E4 B8</code> 再按 UTF-8 解码，末尾残缺凑不齐 3 字节序列（剩下的 <code>AD</code> 若落单也会成为非法续字节），解码器就会触发容错替换。用 Java 单独解码 <code>E4 B8</code> 会得到 1 个替换字符 <code>�</code>（<code>U+FFFD</code>，UTF-8 编码恰好是 <code>EF BF BD</code>）。需要截断文本时，请按字符（码点或字素簇）来切；只有做底层协议、解析二进制包时，才严格按字节偏移操作并确保边界落在完整编码单元之间。</p>
 <h2 id="小结-3">小结</h2>
 <p>让我们回到开头的四个问题，现在可以给出清晰的答案了：</p>
 <ol>
@@ -1164,13 +1164,13 @@ Java（和 JS）的 <code>length</code> 数的是 UTF-16 码元个数，<code>�
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">65k</span>
+    <span title="站点总字数">66k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">59 分钟</span>
+    <span title="站点阅读时长">1:01</span>
   </span>
 </div>
 
